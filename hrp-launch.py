@@ -72,6 +72,48 @@ def prepare(base,env,probe=True):
     paths['state']=base/'.hrp-panel-state.json'
     configs['state']=next_state
     return paths,configs
+
+FOUNDATION_SPEC = [('HRP_FOUNDATION_CORE_MAXCHARACTERS', 'core', 'maxCharacters', 'number', (1, 20), 4), ('HRP_FOUNDATION_CORE_AUTOSELECTSINGLECHARACTER', 'core', 'autoSelectSingleCharacter', 'checkbox', None, False), ('HRP_FOUNDATION_CHARACTERS_ALLOWDELETE', 'characters', 'allowDelete', 'checkbox', None, True), ('HRP_FOUNDATION_CHARACTERS_AUTOOPENONJOIN', 'characters', 'autoOpenOnJoin', 'checkbox', None, True), ('HRP_FOUNDATION_PVP_LETHALMODE', 'pvp', 'lethalMode', 'checkbox', None, False), ('HRP_FOUNDATION_WORLD_ENVIRONMENT_TIME_HOUR', 'world', 'environment.time.hour', 'number', (0, 23), 9), ('HRP_FOUNDATION_WORLD_ENVIRONMENT_TIME_MINUTE', 'world', 'environment.time.minute', 'number', (0, 59), 0), ('HRP_FOUNDATION_WORLD_POLICY_FASTTRAVEL', 'world', 'policy.fastTravel', 'checkbox', None, True), ('HRP_FOUNDATION_WORLD_POLICY_PLAYERCOLLISION', 'world', 'policy.playerCollision', 'checkbox', None, False), ('HRP_FOUNDATION_WORLD_POLICY_SPRINT', 'world', 'policy.sprint', 'checkbox', None, True), ('HRP_FOUNDATION_HOUSES_ALLOWNEGATIVEPOINTS', 'houses', 'allowNegativePoints', 'checkbox', None, True), ('HRP_FOUNDATION_PROGRESSION_MAXIMUMTALENTPOINTS', 'progression', 'maximumTalentPoints', 'number', (0, 10000), 100), ('HRP_FOUNDATION_PROGRESSION_FLOOFLAMES', 'progression', 'flooFlames', 'checkbox', None, True), ('HRP_FOUNDATION_INVENTORY_SLOTS', 'inventory', 'slots', 'number', (1, 500), 36), ('HRP_FOUNDATION_BLIPS_SHOWALLPLAYERS', 'blips', 'showAllPlayers', 'checkbox', None, True), ('HRP_FOUNDATION_ADMIN_REQUIREVERIFIEDIDENTITY', 'admin', 'requireVerifiedIdentity', 'checkbox', None, True)]
+ACCESS_FILES={'server.js': '\'use strict\';\nconst fs=require(\'node:fs\'); const path=require(\'node:path\'); const crypto=require(\'node:crypto\'); const https=require(\'node:https\');\nconst Core=Imports.get(\'hmp-core\'); const DB=Imports.get(\'hmp-mysql\');\nconst config=JSON.parse(fs.readFileSync(\'data/alrp-access.json\',\'utf8\'));\nconst list=k=>new Set(config[k].split(\',\').filter(Boolean));\nfunction role(id){return new Promise(resolve=>{const req=https.get({hostname:\'discord.com\',path:`/api/v10/guilds/${config.guild}/members/${id}`,headers:{Authorization:`Bot ${config.token}`},timeout:5000},res=>{let b=\'\';res.on(\'data\',x=>{b+=x;if(b.length>100000)req.destroy();});res.on(\'end\',()=>{try{resolve(res.statusCode===200&&JSON.parse(b).roles.includes(config.role));}catch{resolve(false);}});res.on(\'error\',()=>resolve(false));});req.on(\'timeout\',()=>req.destroy());req.on(\'error\',()=>resolve(false));});}\nif(config.mode!==\'open\') Core.tickets.register({name:\'alrp-access\',resource:\'alrp-access\',priority:1000,async redeem({ticket,accountId}){\n if(!accountId||! /^[A-Za-z0-9_-]{43}$/.test(ticket)||list(\'deny\').has(accountId))return null;\n const hash=crypto.createHash(\'sha256\').update(ticket).digest(\'hex\'); const file=path.join(\'data/alrp-tickets\',hash); const claim=file+\'.used\';\n try{fs.renameSync(file,claim);}catch{return null;}\n try{const t=JSON.parse(fs.readFileSync(claim,\'utf8\')); if(t.host!==accountId||t.expires<Date.now())return null;\n const manual=[\'manual\',\'hybrid\'].includes(config.mode)&&list(\'allow\').has(accountId)&&t.kind===\'manual\';\n const discord=[\'discord\',\'hybrid\'].includes(config.mode)&&t.kind===\'discord\'&&/^[0-9]{17,20}$/.test(t.discord)&&await role(t.discord);\n if(!manual&&!discord)return null;\n const ban=await DB.single("SELECT b.id FROM hmp_admin_bans b LEFT JOIN hmp_account_identities i ON i.account_id=b.account_id AND i.provider=\'host-account\' WHERE b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>CURRENT_TIMESTAMP) AND ((b.provider=\'host-account\' AND b.subject=?) OR i.subject=?) LIMIT 1",[accountId,accountId]);\n if(ban)return null; return {host:accountId};\n }catch{return null;}finally{try{fs.unlinkSync(claim);}catch{}}\n}});\n', 'package.json': '{\n  "name": "alrp-access",\n  "version": "0.4.0",\n  "mafiahub": {\n    "serverScripts": [\n      "server.js"\n    ],\n    "resourceDependencies": [\n      {\n        "name": "hmp-core",\n        "version": "0.13.0"\n      },\n      {\n        "name": "hmp-admin",\n        "version": "0.13.0"\n      },\n      {\n        "name": "hmp-mysql",\n        "version": "0.13.0"\n      }\n    ],\n    "errorBehavior": "stop",\n    "priority": 1000\n  }\n}'}
+def install_access(base):
+    root=base/"resources/alrp-access"
+    if root.is_symlink(): fail("Unsafe access resource path")
+    root.mkdir(parents=True,exist_ok=True)
+    for name,content in ACCESS_FILES.items():
+        path=root/name
+        if path.is_symlink(): fail("Unsafe access resource file")
+        if path.exists() and path.read_text()!=content: fail("Access resource differs; review before upgrade")
+        if not path.exists(): path.write_text(content)
+
+def extended(base,env,paths,configs):
+    state=configs['state']; old=read(base/'.hrp-panel-state.json')
+    for e,mod,key,kind,bounds,default in FOUNDATION_SPEC:
+        raw=env.get(e,str(default)); value=convert(raw,kind,bounds,key); fallback=convert(default,kind,bounds,key)
+        target='foundation-'+mod
+        if target not in paths:
+            paths[target]=base/'data'/('hmp-'+mod+'.json'); configs[target]=read(paths[target])
+        if value!=old.get(e,fallback) or get(configs[target],key,None) is None: put(configs[target],key,value)
+        state[e]=value
+    paths['access']=base/'data/alrp-access.json'; a=read(paths['access']); configs['access']=a
+    for name,default in [('mode','open'),('allow',''),('deny',''),('guild',''),('role',''),('token',''),('address',''),('bootstrap','')]:
+        e={'guild':'HRP_DISCORD_GUILD','role':'HRP_DISCORD_ROLE','token':'HRP_DISCORD_TOKEN','address':'HRP_JOIN_ADDRESS','bootstrap':'HRP_ADMIN_BOOTSTRAP'}.get(name,'HRP_ACCESS_'+name.upper())
+        raw=env.get(e,default)
+        if raw.startswith('{{'): fail('Missing access setting')
+        if name in ('token','bootstrap') and not raw: raw=a.get(name,'')
+        a[name]=raw
+    if a['mode'] not in ('open','manual','discord','hybrid'): fail('Invalid access mode')
+    for name in ('allow','deny'):
+        if any(not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',x) for x in a[name].split(',') if x): fail('Invalid host account list; no spaces')
+    if a['mode'] in ('discord','hybrid') and (not a['token'] or not all(re.fullmatch(r'[0-9]{17,20}',a[x]) for x in ('guild','role'))): fail('Discord credentials and role required')
+    if a['mode']!='open' and not re.fullmatch(r'[A-Za-z0-9.-]+:[0-9]{1,5}',a['address']): fail('Public join address required')
+    if a['bootstrap'] and len(a['bootstrap'])<16: fail('Admin bootstrap secret too short')
+    core=configs['foundation-core'];
+    if a['mode']!='open' or old.get('ALRP_MANAGED_TICKETS',False):
+        put(core,'tickets.required',a['mode']!='open'); put(core,'tickets.repeatSeconds',0); put(core,'tickets.rejectMessage','Join using a fresh Arcane Legacy access ticket.')
+    else: core.setdefault('tickets',{}).setdefault('required',False)
+    state['ALRP_MANAGED_TICKETS']=a['mode']!='open'
+    return a
+
 def write(paths,configs):
     changed=[k for k in paths if not paths[k].exists() or read(paths[k])!=configs[k]]
     if not changed: return
@@ -115,7 +157,7 @@ def inventory(base):
 
 def move_resource(base,name,enable):
     if names(name)!=[name]: fail("Invalid resource name")
-    if name.startswith("hmp-") and name not in GAMEMODES: fail("Core Foundations resources cannot be toggled")
+    if name=="alrp-access" or (name.startswith("hmp-") and name not in GAMEMODES): fail("Core Foundations resources cannot be toggled")
     src=base/("disabled-resources" if enable else "resources")/name
     dst=base/("resources" if enable else "disabled-resources")/name
     if src.is_symlink() or not (src/"package.json").is_file() or dst.exists() or dst.is_symlink(): fail("Missing source or destination already exists: "+name)
@@ -166,13 +208,13 @@ def content_plan(base,env,configs):
     mode=env.get("HRP_CURSEFORGE_MODE","preserve")
     if mode not in ("preserve","replace"): fail("Invalid mod management mode")
     if mode=="replace": put(s,"mod.curseforge.mods",ids)
-    s["map"]=""
+    s.setdefault("map", "")
     enable=names(env.get("HRP_ENABLE_RESOURCES","")); disable=names(env.get("HRP_DISABLE_RESOURCES",""))
     if set(enable)&set(disable): fail("Resource listed for both enable and disable")
     plan=[]
     for active,items in ((True,enable),(False,disable)):
         for name in items:
-            if name.startswith("hmp-") and name not in GAMEMODES: fail("Core Foundations resources cannot be toggled")
+            if name=="alrp-access" or (name.startswith("hmp-") and name not in GAMEMODES): fail("Core Foundations resources cannot be toggled")
             src=base/("disabled-resources" if active else "resources")/name
             dst=base/("resources" if active else "disabled-resources")/name
             if dst.is_dir() and not dst.is_symlink() and (dst/"package.json").is_file() and not src.exists(): continue
@@ -205,7 +247,7 @@ def main():
     try:
         binary=BASE/'ArcaneMPServer'
         if not os.access(binary,os.X_OK): fail('Run AMP application update first')
-        paths,configs=prepare(BASE,os.environ); plan=content_plan(BASE,os.environ,configs); write(paths,configs)
+        paths,configs=prepare(BASE,os.environ); access=extended(BASE,os.environ,paths,configs); install_access(BASE); plan=content_plan(BASE,os.environ,configs); write(paths,configs)
         done=[]
         try:
             for name,active in plan: move_resource(BASE,name,active); done.append((name,active))
@@ -213,6 +255,7 @@ def main():
             for name,active in reversed(done): move_resource(BASE,name,not active)
             raise
         env={k:v for k,v in os.environ.items() if not k.startswith('HRP_')}
+        if access['bootstrap']: env['HMP_ADMIN_BOOTSTRAP_SECRET']=access['bootstrap']
         env['LD_LIBRARY_PATH']=str(BASE)+(':'+env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
         os.chdir(BASE); print('[HRP] Configuration validated; starting ArcaneMP',flush=True)
         os.execve(binary,[str(binary)],env)

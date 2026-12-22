@@ -27,10 +27,10 @@ def stopped(name):
 def plan(base,repo):
     cur=kvp(base/FILES[0]); tpl=kvp(repo/'hogwarts-roleplay.kvp')
     require(cur.get('Meta.AppConfigId')==tpl.get('Meta.AppConfigId')==UUID,'Wrong template identity')
-    require(cur.get('Meta.ConfigVersion') in ('2','3') and tpl.get('Meta.ConfigVersion')=='7','Only versions 2/3 -> 7 supported')
+    require(cur.get('Meta.ConfigVersion') in ('2','3','7') and tpl.get('Meta.ConfigVersion')=='8','Only versions 2/3/7 -> 8 supported')
     require(cur.get('Meta.OriginalSource')==repo.name,'Source mismatch')
     fields=load(repo/'hogwarts-roleplayconfig.json'); meta=load(repo/'hogwarts-roleplaymetaconfig.json')
-    require(len(fields)==31 and meta==[],'Unexpected target manifest')
+    require(len(fields)==55 and meta==[],'Unexpected target manifest')
     settings=json.loads(cur['App.AppSettings']); require(isinstance(settings,dict),'Unexpected AppSettings')
     require(all(isinstance(v,str) for v in settings.values()),'AppSettings values are not strings; inspect schema before migration')
     ports=json.loads(cur['App.Ports']); require(len(ports)==1 and ports[0]['Ref']=='ServerPort' and ports[0]['Protocol']==2,'Unexpected port definition')
@@ -38,7 +38,7 @@ def plan(base,repo):
     server=base/'hogwarts-roleplay/server'; require((server/'ArcaneMPServer').is_file(),'Server binary missing')
     spec=importlib.util.spec_from_file_location('hrp_launcher',repo/'hrp-launch.py'); mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     envmap=json.loads(tpl['App.EnvironmentVariables']); defaults={f['FieldName']:f['DefaultValue'] for f in fields}; new={k:str(v) for k,v in defaults.items()}
-    require(len(new)==31,'Duplicate fields')
+    require(len(new)==55,'Duplicate fields')
     for k in new:
         if k in settings: new[k]=settings[k]
     configs={'server':mod.read(server/'server.json'),'db':mod.read(server/'data/hmp-mysql.json')}
@@ -53,11 +53,11 @@ def plan(base,repo):
     require(new['hrp_db_password']!='','Database password missing; configure dedicated DB before migration')
     require(new['hrp_password']!=new['hrp_db_password'],'Game and DB passwords match; rotate credentials first')
     env={e:new[v[2:-2]] for e,v in envmap.items()}
-    paths,configs=mod.prepare(server,env,probe=False); mod.content_plan(server,env,configs)
+    paths,configs=mod.prepare(server,env,probe=False); mod.extended(server,env,paths,configs); mod.content_plan(server,env,configs)
     # Keep installed port metadata and numeric protocol representation.
     changes={k:tpl[k] for k in ('App.ExitTimeout','App.ExecutableLinux','App.HasReadableConsole','App.RapidStartup','App.EnvironmentVariables')}
     changes['App.UpdateSources']=compact(load(repo/'hogwarts-roleplayupdates.json'))
-    changes['App.AppSettings']=compact(new); changes['Meta.ConfigVersion']='7'
+    changes['App.AppSettings']=compact(new); changes['Meta.ConfigVersion']='8'
     # Preserve all unrelated lines and settings; version line last.
     lines=(base/FILES[0]).read_text().splitlines(); out=[]
     for l in lines:
@@ -76,7 +76,7 @@ def main():
             if mode is None: dest.unlink(missing_ok=True)
             else: atomic(dest,(backup/f).read_bytes(),mode)
         print('Rollback completed; game configuration not rolled back.'); return
-    data,port=plan(base,repo); print('Migration 2/3 -> 7; port preserved:',port); print('Files:',', '.join(data)); print('Game JSON, database and resources are not written.')
+    data,port=plan(base,repo); print('Migration 2/3/7 -> 8; port preserved:',port); print('Files:',', '.join(data)); print('Game JSON, database and resources are not written.')
     if a.dry_run: print('Dry-run passed; no files changed.'); return
     backup=base/'Backups'/('hrp-migration-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')); backup.mkdir(parents=True,mode=0o700)
     manifest={}
