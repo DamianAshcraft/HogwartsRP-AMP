@@ -31,3 +31,23 @@ No graphical CurseForge manager, resource editor, or masterlist name setting is 
 AMP may retry a failed launcher five times. This release does not change AMP retry policy. Configure database credentials before starting; do not bypass validation. No database or account is automatically created. The panel snapshot contains password fingerprints and must remain private. Blank secrets cannot be cleared via the panel; use a secure offline JSON edit if necessary.
 
 Internal ConfigVersion is 6 to supersede the earlier test versions 4 and 5. The ADS --main issue remains separate.
+
+## 0.3.0 Content management (ConfigVersion 7)
+
+Stop the game before importing or moving resources. Run the following as the AMP instance user, in the actual instance's `hogwarts-roleplay/server` directory (inside the container if needed). Do not use the production database for test instances.
+
+```sh
+python3 hrp-launch.py fetch-gamemodes
+python3 hrp-launch.py list
+python3 hrp-launch.py import /path/to/reviewed-resource.zip
+python3 hrp-launch.py enable hrp-school
+python3 hrp-launch.py disable hrp-school
+```
+
+The pinned optional gamemode download is explicit, not automatic. Its real archive layout and dependencies require live verification. Import supports a single top-level resource directory or a release containing `resources/<name>/package.json`. Imports are disabled by default; existing directories are never replaced. Configuration examples outside resources are not imported automatically: inspect upstream documentation and merge required data JSON manually. A package manifest alone does not establish ArcaneMP compatibility. Compile TypeScript and install dependencies in a trusted development environment before uploading; no npm scripts are executed by this manager. Only import trusted code and compatible assets. Custom scripts are not included as runnable examples because the runtime API must be verified first.
+
+Use AMP Hogwarts - Resources Enable/Disable Resources fields with comma-separated directory names. Clear the opposite field before reversing a decision. Empty fields leave current activation unchanged. Core hmp resources cannot be toggled. CLI changes may be reversed by persistent AMP selections at next startup. Do not edit resources while running. Resource dependencies are not resolved automatically. Use `list` to see actual installed names. For a custom resource, use a unique `hrp-` directory and include the actual ArcaneMP package.json, built JS and any required assets (e.g. paks/). Keep source code in a separate repository. Back up resource directories before replacing custom versions manually. ZIP imports reject traversal, symlinks, duplicate paths and oversized archives; they do not sandbox scripts.
+
+Hogwarts - Mods defaults to Preserve existing. Select Replace list and enter numeric CurseForge project IDs to explicitly replace `mod.curseforge.mods`; an empty replacement clears it. IDs are deduplicated and written as strings. No compatibility or version verification is performed by the launcher. Local client assets belong in compatible resource packages, not the CurseForge list. The map setting is removed from AMP and forced empty on launch; no map selection is claimed.
+
+The new launcher is installed by AMP application Update after template upgrade. Existing AMP upgrade path bug is not fixed here. Tests are offline only; live AMP, optional archive download, resource API and CurseForge client behavior remain unverified. AMP may retry failed starts. No new database credentials are bundled.

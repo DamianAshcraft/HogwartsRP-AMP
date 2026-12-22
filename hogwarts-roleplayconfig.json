@@ -90,20 +90,6 @@
     "EnumValues": {}
   },
   {
-    "DisplayName": "Map",
-    "Category": "Hogwarts - General:settings",
-    "Subcategory": "General:settings:1",
-    "Description": "Optional upstream map value; leave empty unless required by the installed ArcaneMP build.",
-    "Keywords": "map, world",
-    "FieldName": "hrp_map",
-    "ParamFieldName": "hrp_map",
-    "InputType": "text",
-    "DefaultValue": "",
-    "IncludeInCommandLine": false,
-    "IsFlagArgument": false,
-    "EnumValues": {}
-  },
-  {
     "DisplayName": "Download URL",
     "Category": "Hogwarts - Network:settings",
     "Subcategory": "General:settings:1",
@@ -295,7 +281,7 @@
     "DisplayName": "Broom Upgrade Tier",
     "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
-    "Description": "Broom upgrade tier; template restricts the value to 0–3.",
+    "Description": "Broom upgrade tier; template restricts the value to 0\u20133.",
     "Keywords": "broom, upgrade, flying",
     "FieldName": "hrp_mod_broomUpgradeTier",
     "ParamFieldName": "hrp_mod_broomUpgradeTier",
@@ -426,5 +412,64 @@
     "EnumValues": {},
     "minValue": "0",
     "maxValue": "100000"
+  },
+  {
+    "DisplayName": "CurseForge Management",
+    "Category": "Hogwarts - Mods:settings",
+    "Subcategory": "Content Management:settings:1",
+    "Description": "Preserve existing required mods or explicitly replace the list. Replace with an empty list clears required mods.",
+    "Keywords": "curseforge, mods, preserve, replace",
+    "FieldName": "hrp_cf_mode",
+    "ParamFieldName": "hrp_cf_mode",
+    "InputType": "enum",
+    "DefaultValue": "preserve",
+    "IncludeInCommandLine": false,
+    "IsFlagArgument": false,
+    "EnumValues": {
+      "Preserve existing": "preserve",
+      "Replace list": "replace"
+    }
+  },
+  {
+    "DisplayName": "Required CurseForge Project IDs",
+    "Category": "Hogwarts - Mods:settings",
+    "Subcategory": "Content Management:settings:1",
+    "Description": "Comma or whitespace separated numeric project IDs. Used only in Replace list mode. Verify compatibility before requiring mods.",
+    "Keywords": "curseforge, project, ids, client",
+    "FieldName": "hrp_cf_ids",
+    "ParamFieldName": "hrp_cf_ids",
+    "InputType": "text",
+    "DefaultValue": "",
+    "IncludeInCommandLine": false,
+    "IsFlagArgument": false,
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Enable Resources",
+    "Category": "Hogwarts - Resources:settings",
+    "Subcategory": "Content Management:settings:1",
+    "Description": "Comma-separated installed directory names to activate from disabled-resources. Includes optional gamemodes and custom scripts. Applied at startup; remove names before reversing.",
+    "Keywords": "resources, scripts, gamemodes, enable",
+    "FieldName": "hrp_enable_resources",
+    "ParamFieldName": "hrp_enable_resources",
+    "InputType": "text",
+    "DefaultValue": "",
+    "IncludeInCommandLine": false,
+    "IsFlagArgument": false,
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Disable Resources",
+    "Category": "Hogwarts - Resources:settings",
+    "Subcategory": "Content Management:settings:1",
+    "Description": "Comma-separated active directory names to move into disabled-resources without deletion. Core hmp resources are protected. Applied at startup.",
+    "Keywords": "resources, scripts, gamemodes, disable",
+    "FieldName": "hrp_disable_resources",
+    "ParamFieldName": "hrp_disable_resources",
+    "InputType": "text",
+    "DefaultValue": "",
+    "IncludeInCommandLine": false,
+    "IsFlagArgument": false,
+    "EnumValues": {}
   }
 ]

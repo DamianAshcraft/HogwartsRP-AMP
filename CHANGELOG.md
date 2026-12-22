@@ -24,3 +24,11 @@
 
 ## 0.1.0 (config version 1)
 - Initial ArcaneMP and Foundations installation and console integration.
+
+## 0.3.0 — Content & Resource Management
+- ConfigVersion 7; preserve existing template and repository IDs.
+- Explicit CurseForge list management; preserve existing by default.
+- Offline resource ZIP import, inventory, enable/disable, optional pinned gamemode download.
+- AMP resource activation fields; protect core Foundations and existing custom files.
+- Remove reserved map input; add content tests and operator instructions.
+- Live integration pending; no claim of AMP upgrade bug resolution.
