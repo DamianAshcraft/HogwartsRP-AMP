@@ -1,6 +1,6 @@
-# HogwartsRP-AMP 0.2.1 — release candidate
+# HogwartsRP-AMP 0.2.2 — release candidate
 
-Custom Linux x86_64 AMP Generic template for ArcaneMP 1.19.3 and HMP Foundations 0.13.0. Target: AMP 2.8.0.12. Runtime integration on AMP has not yet been tested. Python 3, bash, wget, unzip and base64 must be available in the actual game execution environment (including any container).
+Custom Linux x86_64 AMP Generic template for ArcaneMP 1.19.3 and HMP Foundations 0.13.0. Target: AMP 2.8.0.12. Launcher execution was observed for 0.2.1; 0.2.2 runtime integration is pending. Python 3, bash, wget, unzip and base64 must be available in the actual game execution environment (including any container).
 
 ## Install / upgrade
 
@@ -9,7 +9,7 @@ Custom Linux x86_64 AMP Generic template for ArcaneMP 1.19.3 and HMP Foundations
 3. In ADS, fetch `DamianAshcraft/HogwartsRP-AMP:main` and upgrade the existing instance. The known ADS `-main` / `--main` path error is not fixed by this template. If it occurs, stop and resolve the ADS issue before proceeding; do not create a new instance or manually bump the installed version.
 4. Run the application Update action before starting. This installs the embedded launcher and pinned binaries. Existing resource directories are skipped entirely; existing data files are not overwritten. This is intentionally not an automatic upgrade of modified Foundations resources. Back up binaries before updating; download integrity is checked by ZIP CRC, not a publisher signature. No database migrations are run by the installer itself; Foundations may run migrations on startup.
 5. In AMP networking set the game address and port (normally 0.0.0.0 and 27015 TCP/UDP). Check Maximum Players. The launcher always uses these AMP values.
-6. Review all settings in AMP. The new field names deliberately do not reuse old ambiguous settings. With Apply AMP Settings OFF, existing JSON values are retained (except game host, port and player limit); missing values receive template defaults. With it ON, every listed setting is applied from AMP. Enter all existing values you wish to retain, including package secret, token, gameplay and performance settings, before enabling. Blank optional fields clear their values when enabled. Database name, account and password must be entered. Keep Apply AMP Settings ON for normal panel management.
+6. Review Hogwarts - Database before starting. The default name and account are hogwartsrp; use a different dedicated schema/account for test instances. Enter the actual database password. On first start, existing JSON values are preserved when panel values equal defaults; non-default panel values take precedence. Subsequent changes are tracked using a private panel snapshot. Blank password/token fields preserve existing values. Missing game password and package secret are generated privately on the first successful validation; retrieve them from server.json using a secure local editor, not the console. To explicitly change a migrated value to its default, first save and successfully start with another valid value, then select the default. Do not delete the snapshot casually.
 7. For migration from 0.2.0, rotate the dedicated database password if it was exposed as the game password, update the panel, and set a distinct game password. Do not rotate the package secret casually. Set either a package secret or server token. Use a separate database for test instances; never point two running servers at the same schema without explicit upstream support.
 8. Start and inspect console. Expect `[HRP] Configuration validated; starting ArcaneMP` followed by the normal ArcaneMP readiness message. Confirm Foundations database authentication and resource startup separately. The launcher tests TCP reachability, not SQL authentication. Check external client connection, then stop and restart to verify persistence.
 
@@ -26,3 +26,8 @@ Rollback: stop game and AMP instance; restore the private instance backup and, i
 ## Scope
 
 No graphical CurseForge manager, resource editor, or masterlist name setting is implemented. Custom resource directories and gamemodes are preserved. No credentials are shipped. No changes are made to other AMP instances or database accounts. See CubeCoders Generic module documentation: https://github.com/CubeCoders/AMP/wiki/Configuring-the-'Generic'-AMP-module
+
+## Startup retries
+AMP may retry a failed launcher five times. This release does not change AMP retry policy. Configure database credentials before starting; do not bypass validation. No database or account is automatically created. The panel snapshot contains password fingerprints and must remain private. Blank secrets cannot be cleared via the panel; use a secure offline JSON edit if necessary.
+
+Internal ConfigVersion is 6 to supersede the earlier test versions 4 and 5. The ADS --main issue remains separate.

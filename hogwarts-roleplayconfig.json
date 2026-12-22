@@ -1,7 +1,7 @@
 [
   {
     "DisplayName": "Maximum Players",
-    "Category": "Server Settings:settings",
+    "Category": "Hogwarts - General:settings",
     "Subcategory": "General:settings:1",
     "Description": "Maximum simultaneous players. Higher limits increase replication and resource load.",
     "Keywords": "players, slots, capacity",
@@ -17,7 +17,7 @@
   },
   {
     "DisplayName": "Bind Address",
-    "Category": "Server Settings:settings",
+    "Category": "Hogwarts - General:settings",
     "Subcategory": "General:settings:1",
     "Description": "Managed through AMP networking. Use 0.0.0.0 for all IPv4 interfaces.",
     "Keywords": "bind, ip, listen",
@@ -32,7 +32,7 @@
   },
   {
     "DisplayName": "Server Port",
-    "Category": "Server Settings:settings",
+    "Category": "Hogwarts - General:settings",
     "Subcategory": "General:settings:1",
     "Description": "AMP-reserved TCP and UDP game and HTTP port. Never use the database port.",
     "Keywords": "port, udp, tcp, game",
@@ -49,9 +49,9 @@
   },
   {
     "DisplayName": "Server Password",
-    "Category": "Security:shield",
+    "Category": "Hogwarts - Security:shield",
     "Subcategory": "General:settings:1",
-    "Description": "Private join password. Set a new unique value after migration; never reuse database credentials.",
+    "Description": "Private join password. Set a new unique value after migration; never reuse database credentials. A missing value is generated privately on first successful configuration. Blank panel values preserve existing secrets.",
     "Keywords": "server password, secret, authentication",
     "FieldName": "hrp_password",
     "ParamFieldName": "hrp_password",
@@ -63,9 +63,9 @@
   },
   {
     "DisplayName": "Package Secret",
-    "Category": "Security:shield",
+    "Category": "Hogwarts - Security:shield",
     "Subcategory": "General:settings:1",
-    "Description": "Secret used to protect resource packages. Preserve the existing value unless intentionally rotating it.",
+    "Description": "Secret used to protect resource packages. Preserve the existing value unless intentionally rotating it. A missing value is generated privately on first successful configuration. Blank panel values preserve existing secrets.",
     "Keywords": "package secret, secret, authentication",
     "FieldName": "hrp_package_secret",
     "ParamFieldName": "hrp_package_secret",
@@ -77,7 +77,7 @@
   },
   {
     "DisplayName": "Server Token",
-    "Category": "Server Identity:badge",
+    "Category": "Hogwarts - Identity:badge",
     "Subcategory": "General:settings:1",
     "Description": "Optional MafiaHub token for server registration. Keep private; leave blank for an unlisted server.",
     "Keywords": "server token, secret, authentication",
@@ -91,7 +91,7 @@
   },
   {
     "DisplayName": "Map",
-    "Category": "Server Settings:settings",
+    "Category": "Hogwarts - General:settings",
     "Subcategory": "General:settings:1",
     "Description": "Optional upstream map value; leave empty unless required by the installed ArcaneMP build.",
     "Keywords": "map, world",
@@ -105,7 +105,7 @@
   },
   {
     "DisplayName": "Download URL",
-    "Category": "Network:network",
+    "Category": "Hogwarts - Network:settings",
     "Subcategory": "General:settings:1",
     "Description": "Optional external resource download endpoint. Leave empty to retain built-in delivery.",
     "Keywords": "download, http, assets",
@@ -119,7 +119,7 @@
   },
   {
     "DisplayName": "Background Threads",
-    "Category": "Performance:activity",
+    "Category": "Hogwarts - Performance:settings",
     "Subcategory": "General:settings:1",
     "Description": "Worker thread count; -1 delegates selection to ArcaneMP.",
     "Keywords": "background threads, tuning, latency",
@@ -135,7 +135,7 @@
   },
   {
     "DisplayName": "Replication Threads",
-    "Category": "Performance:activity",
+    "Category": "Hogwarts - Performance:settings",
     "Subcategory": "General:settings:1",
     "Description": "Replication worker count; -1 uses automatic selection.",
     "Keywords": "replication threads, tuning, latency",
@@ -151,7 +151,7 @@
   },
   {
     "DisplayName": "Pending Connections",
-    "Category": "Performance:activity",
+    "Category": "Hogwarts - Network:settings",
     "Subcategory": "General:settings:1",
     "Description": "Maximum pending connection requests across all addresses.",
     "Keywords": "pending connections, tuning, latency",
@@ -167,7 +167,7 @@
   },
   {
     "DisplayName": "Pending Connections per Address",
-    "Category": "Performance:activity",
+    "Category": "Hogwarts - Network:settings",
     "Subcategory": "General:settings:1",
     "Description": "Maximum pending requests from a single address.",
     "Keywords": "pending connections per address, tuning, latency",
@@ -183,7 +183,7 @@
   },
   {
     "DisplayName": "Maximum Downloads",
-    "Category": "Performance:activity",
+    "Category": "Hogwarts - Network:settings",
     "Subcategory": "General:settings:1",
     "Description": "Resource download limit; 0 retains the upstream default behavior.",
     "Keywords": "maximum downloads, tuning, latency",
@@ -199,8 +199,8 @@
   },
   {
     "DisplayName": "Slow Packet Handler",
-    "Category": "Performance:activity",
-    "Subcategory": "General:settings:1",
+    "Category": "Hogwarts - Performance:settings",
+    "Subcategory": "Diagnostics:settings:2",
     "Description": "Diagnostic threshold in milliseconds for slow packet handling.",
     "Keywords": "slow packet handler, tuning, latency",
     "FieldName": "hrp_slow_packet_handler_ms",
@@ -215,8 +215,8 @@
   },
   {
     "DisplayName": "Slow Script Threshold",
-    "Category": "Performance:activity",
-    "Subcategory": "General:settings:1",
+    "Category": "Hogwarts - Performance:settings",
+    "Subcategory": "Diagnostics:settings:2",
     "Description": "Diagnostic threshold in milliseconds for slow script execution.",
     "Keywords": "slow script threshold, tuning, latency",
     "FieldName": "hrp_slow_script_ms",
@@ -231,7 +231,7 @@
   },
   {
     "DisplayName": "Auto Respawn",
-    "Category": "Gameplay:gamepad",
+    "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
     "Description": "Automatically respawn players according to the multiplayer mod policy.",
     "Keywords": "auto respawn, gameplay",
@@ -248,7 +248,7 @@
   },
   {
     "DisplayName": "Gear Traits",
-    "Category": "Gameplay:gamepad",
+    "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
     "Description": "Enable gear traits in multiplayer.",
     "Keywords": "gear traits, gameplay",
@@ -265,7 +265,7 @@
   },
   {
     "DisplayName": "Broom Speed Multiplier",
-    "Category": "Gameplay:gamepad",
+    "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
     "Description": "Positive decimal multiplier for broom speed; template accepts 0.1 to 10.",
     "Keywords": "broom speed multiplier, multiplier",
@@ -279,7 +279,7 @@
   },
   {
     "DisplayName": "Gear Stat Multiplier",
-    "Category": "Gameplay:gamepad",
+    "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
     "Description": "Positive decimal multiplier for gear statistics; template accepts 0.1 to 10.",
     "Keywords": "gear stat multiplier, multiplier",
@@ -293,7 +293,7 @@
   },
   {
     "DisplayName": "Broom Upgrade Tier",
-    "Category": "Gameplay:gamepad",
+    "Category": "Hogwarts - Gameplay:gamepad",
     "Subcategory": "General:settings:1",
     "Description": "Broom upgrade tier; template restricts the value to 0–3.",
     "Keywords": "broom, upgrade, flying",
@@ -309,8 +309,8 @@
   },
   {
     "DisplayName": "Database Host",
-    "Category": "Database:database",
-    "Subcategory": "Connection:database:1",
+    "Category": "Hogwarts - Database:database",
+    "Subcategory": "Connection:settings:1",
     "Description": "MySQL/MariaDB hostname or IP reachable from the game process.",
     "Keywords": "database host, mysql, mariadb, sql",
     "FieldName": "hrp_db_host",
@@ -323,8 +323,8 @@
   },
   {
     "DisplayName": "Database Port",
-    "Category": "Database:database",
-    "Subcategory": "Connection:database:1",
+    "Category": "Hogwarts - Database:database",
+    "Subcategory": "Connection:settings:1",
     "Description": "TCP database port, independent of the game port.",
     "Keywords": "database port, mysql, mariadb, sql",
     "FieldName": "hrp_db_port",
@@ -339,37 +339,37 @@
   },
   {
     "DisplayName": "Database Name",
-    "Category": "Database:database",
-    "Subcategory": "Connection:database:1",
-    "Description": "Existing database schema dedicated to this instance.",
+    "Category": "Hogwarts - Database:database",
+    "Subcategory": "Connection:settings:1",
+    "Description": "Existing database schema dedicated to this instance. Use a separate database and account for each test instance.",
     "Keywords": "database name, mysql, mariadb, sql",
     "FieldName": "hrp_db_database",
     "ParamFieldName": "hrp_db_database",
     "InputType": "text",
-    "DefaultValue": "",
+    "DefaultValue": "hogwartsrp",
     "IncludeInCommandLine": false,
     "IsFlagArgument": false,
     "EnumValues": {}
   },
   {
     "DisplayName": "Database User",
-    "Category": "Database:database",
-    "Subcategory": "Connection:database:1",
-    "Description": "Dedicated database account with schema permissions.",
+    "Category": "Hogwarts - Database:database",
+    "Subcategory": "Connection:settings:1",
+    "Description": "Dedicated database account with schema permissions. Use a separate database and account for each test instance.",
     "Keywords": "database user, mysql, mariadb, sql",
     "FieldName": "hrp_db_user",
     "ParamFieldName": "hrp_db_user",
     "InputType": "text",
-    "DefaultValue": "",
+    "DefaultValue": "hogwartsrp",
     "IncludeInCommandLine": false,
     "IsFlagArgument": false,
     "EnumValues": {}
   },
   {
     "DisplayName": "Database Password",
-    "Category": "Database:database",
-    "Subcategory": "Connection:database:1",
-    "Description": "Password of the dedicated database account; never use the game password.",
+    "Category": "Hogwarts - Database:database",
+    "Subcategory": "Connection:settings:1",
+    "Description": "Password of the dedicated database account; never use the game password. Required: enter the actual password of the dedicated database account. No public default is provided.",
     "Keywords": "database password, mysql, mariadb, sql",
     "FieldName": "hrp_db_password",
     "ParamFieldName": "hrp_db_password",
@@ -381,7 +381,7 @@
   },
   {
     "DisplayName": "Connection Limit",
-    "Category": "Database:database",
+    "Category": "Hogwarts - Database:database",
     "Subcategory": "Pool:settings:2",
     "Description": "Maximum pooled database connections.",
     "Keywords": "connection limit, mysql, mariadb, sql",
@@ -397,7 +397,7 @@
   },
   {
     "DisplayName": "Connect Timeout",
-    "Category": "Database:database",
+    "Category": "Hogwarts - Database:database",
     "Subcategory": "Pool:settings:2",
     "Description": "Connection timeout in milliseconds.",
     "Keywords": "connect timeout, mysql, mariadb, sql",
@@ -413,7 +413,7 @@
   },
   {
     "DisplayName": "Queue Limit",
-    "Category": "Database:database",
+    "Category": "Hogwarts - Database:database",
     "Subcategory": "Pool:settings:2",
     "Description": "Maximum queued pool requests; 0 means no configured queue limit.",
     "Keywords": "queue limit, mysql, mariadb, sql",
@@ -426,21 +426,5 @@
     "EnumValues": {},
     "minValue": "0",
     "maxValue": "100000"
-  },
-  {
-    "DisplayName": "Apply AMP Settings",
-    "Category": "Configuration:settings",
-    "Description": "Enable only after reviewing all AMP values. When disabled, existing JSON values are preserved except AMP-managed game host and port. Keep enabled for ongoing panel management.",
-    "Keywords": "migration, apply, preserve, configuration",
-    "FieldName": "hrp_apply",
-    "ParamFieldName": "hrp_apply",
-    "InputType": "checkbox",
-    "DefaultValue": "false",
-    "EnumValues": {
-      "False": "false",
-      "True": "true"
-    },
-    "IncludeInCommandLine": false,
-    "IsFlagArgument": false
   }
 ]

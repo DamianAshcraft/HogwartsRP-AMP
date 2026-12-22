@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2 (ConfigVersion 6)
+- Generate missing game password and package secret on successful first configuration.
+- Default database name and user; require real database credentials.
+- Replace apply switch with migration-aware panel change tracking.
+- Prefix menu categories and replace unsupported network/activity icons with settings.
+- Preserve unknown JSON keys and existing resources.
+- AMP retry behavior and ADS upgrade bug remain unresolved.
+
+# Changelog
+
 ## 0.2.1 (AMP config version 3) — release candidate
 - Remove cross-file AutoMap; use isolated environment settings and validated launcher.
 - Add descriptions, keywords, categories, numeric limits and masked credential inputs.
