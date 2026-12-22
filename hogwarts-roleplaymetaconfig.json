@@ -1,14 +1,1 @@
-[
-  {
-    "ConfigFile": "server/server.json",
-    "AutoMap": true,
-    "Importable": true,
-    "ConfigType": "json"
-  },
-  {
-    "ConfigFile": "server/data/hmp-mysql.json",
-    "AutoMap": true,
-    "Importable": true,
-    "ConfigType": "json"
-  }
-]
+[]

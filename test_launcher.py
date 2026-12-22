@@ -1,0 +1,8 @@
+import importlib.util, tempfile, pathlib, json, unittest, os
+spec=importlib.util.spec_from_file_location('launcher',pathlib.Path(__file__).with_name('hrp-launch.py')); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+class Test(unittest.TestCase):
+ def test_mapping(self):
+  with tempfile.TemporaryDirectory() as t:
+   b=pathlib.Path(t); (b/'data').mkdir(); (b/'server.json').write_text(json.dumps({'port':3306,'password':'old','package-secret':'fixture','mod':{'curseforge':{'mods':[1]}}})); (b/'data/hmp-mysql.json').write_text(json.dumps({'host':'localhost','port':3306,'database':'fixture','user':'fixture','password':'old','custom':42})); e={x:str(v) for x,_,_,_,_,v in m.SPEC}; e.update(HRP_APPLY='true',HRP_PASSWORD='game-fixture',HRP_PACKAGE_SECRET='fixture',HRP_DB_DATABASE='fixture',HRP_DB_USER='fixture',HRP_DB_PASSWORD='db-fixture'); paths,c=m.prepare(b,e,False); self.assertEqual(c['server']['port'],27015); self.assertEqual(c['db']['port'],3306); self.assertEqual(c['server']['mod']['curseforge']['mods'],[1]); self.assertEqual(c['db']['custom'],42); m.write(paths,c); self.assertEqual(paths['server'].stat().st_mode & 0o777,0o600); self.assertTrue(list((b/'.hrp-config-backups').glob('*/server.json'))); e['HRP_DB_PASSWORD']='game-fixture'; self.assertRaises(ValueError,m.prepare,b,e,False); e['HRP_DB_PASSWORD']='db-fixture'; e['HRP_PORT']='3306'; self.assertRaises(ValueError,m.prepare,b,e,False); e['HRP_PORT']='70000'; self.assertRaises(ValueError,m.prepare,b,e,False)
+   e.update(HRP_APPLY='false',HRP_PORT='27015'); _,c=m.prepare(b,e,False); self.assertEqual(c['db']['password'],'db-fixture')
+if __name__=='__main__': unittest.main()
