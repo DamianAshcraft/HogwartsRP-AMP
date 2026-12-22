@@ -15,10 +15,10 @@
   {
     "DisplayName": "Bind Address",
     "Category": "Server Settings",
-    "Description": "",
-    "Keywords": "",
+    "Description": "Local IP address the game server listens on. Use 0.0.0.0 for all network interfaces.",
+    "Keywords": "host, bind, ip, network",
     "FieldName": "$ApplicationIPBinding",
-    "InputType": "hidden",
+    "InputType": "text",
     "IsFlagArgument": false,
     "ParamFieldName": "host",
     "IncludeInCommandLine": false,
